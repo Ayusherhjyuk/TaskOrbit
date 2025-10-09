@@ -1,16 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Bell, ChevronDown, Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
+import ProfileDrawer from "../dashboard/ProfileDrawer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export default function DashboardHeader({
   userName,
@@ -21,21 +14,18 @@ export default function DashboardHeader({
 }) {
   const [todos, setTodos] = useState<any[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [openProfile, setOpenProfile] = useState(false);
 
-  // ✅ Fetch todos directly from your protected /api/todos route
   useEffect(() => {
     const fetchTodos = async () => {
       try {
         const res = await fetch("/api/todos", {
           method: "GET",
           headers: { "Content-Type": "application/json" },
-          credentials: "include", // 👈 Important! to send session cookie
+          credentials: "include",
         });
-
         if (!res.ok) throw new Error("Failed to fetch todos");
-
         const data = await res.json();
-        // Optional: filter only upcoming
         const upcomingTodos = data.filter((todo: any) => todo.status === "Upcoming");
         setTodos(upcomingTodos);
       } catch (error) {
@@ -47,12 +37,11 @@ export default function DashboardHeader({
   }, []);
 
   return (
-    <div className="border-b bg-white">
+    <div className="border-b bg-white relative">
       {/* Header top bar */}
       <header className="flex items-center justify-between px-8 py-3">
-        {/* Left side: logo + search */}
+        {/* Search Bar */}
         <div className="flex items-center gap-3">
-          <img src="/logo.svg" alt="Logo" className="h-6" />
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             <input
@@ -62,7 +51,7 @@ export default function DashboardHeader({
           </div>
         </div>
 
-        {/* Right side: notifications + profile */}
+        {/* Notifications + Profile */}
         <div className="flex items-center gap-6">
           {/* Notification bell */}
           <div className="relative">
@@ -76,7 +65,6 @@ export default function DashboardHeader({
               )}
             </button>
 
-            {/* Notification dropdown */}
             {showNotifications && (
               <div className="absolute right-0 mt-2 w-72 bg-white border rounded-lg shadow-lg z-50 max-h-80 overflow-auto">
                 <div className="p-3 text-sm font-semibold border-b text-gray-600">
@@ -114,27 +102,13 @@ export default function DashboardHeader({
             )}
           </div>
 
-          {/* Avatar dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-1 focus:outline-none">
-                <Avatar className="h-8 w-8 border">
-                  <AvatarImage src="/avatar.png" alt={userName} />
-                  <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <ChevronDown className="h-4 w-4 text-gray-500" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-40" align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem className="text-red-500">
-                Logout
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* ✅ Click Avatar to Open Profile Drawer */}
+          <button onClick={() => setOpenProfile(true)} className="focus:outline-none">
+            <Avatar className="h-8 w-8 border">
+              <AvatarImage src="/avatar.png" alt={userName} />
+              <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
+            </Avatar>
+          </button>
         </div>
       </header>
 
@@ -145,6 +119,9 @@ export default function DashboardHeader({
           Last Login time: {lastLogin}
         </span>
       </div>
+
+      {/* Profile Drawer */}
+      <ProfileDrawer open={openProfile} onClose={() => setOpenProfile(false)} />
     </div>
   );
 }

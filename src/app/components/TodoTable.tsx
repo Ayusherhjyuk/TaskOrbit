@@ -2,7 +2,13 @@
 import { useState } from "react";
 import { Pencil, Trash2, X } from "lucide-react";
 
-export default function TodoTable({ todos, mutate }: { todos: any[]; mutate: any }) {
+interface TodoTableProps {
+  todos: any[];
+  mutate: any;
+  onRowClick?: (todo: any) => void; // ✅ added optional prop
+}
+
+export default function TodoTable({ todos, mutate, onRowClick }: TodoTableProps) {
   const [editingTodo, setEditingTodo] = useState<any | null>(null);
   const [updatedTodo, setUpdatedTodo] = useState({ title: "", description: "", dueDate: "", status: "" });
 
@@ -59,7 +65,11 @@ export default function TodoTable({ todos, mutate }: { todos: any[]; mutate: any
         </thead>
         <tbody>
           {todos.map((todo) => (
-            <tr key={todo._id} className="border-t hover:bg-gray-50">
+          <tr
+          key={todo._id}
+          className="border-t hover:bg-gray-50 cursor-pointer transition"
+          onClick={() => onRowClick && onRowClick(todo)} // ✅ handle click
+        >
               <td className="py-3 px-4">
                 {editingTodo?._id === todo._id ? (
                   <input
