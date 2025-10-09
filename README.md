@@ -28,14 +28,15 @@ It provides a sleek, secure, and fully responsive interface for handling authent
 ✅ Todo CRUD functionality (Create, Read, Update, Delete)  
 ✅ Notification drawer & real-time updates  
 ✅ Protected routes with NextAuth  
-✅ Responsive and accessible design  
+✅ Fully responsive UI optimized for all screen sizes — from mobile to desktop 📱💻  
+✅ API routes are built directly in **Next.js**, allowing a smooth **full-stack experience** without needing a separate backend  
 ✅ MongoDB database with Mongoose ORM  
 
 ---
 
 ## ⚙️ Setup Instructions
 
-
+### 1️⃣ Clone and install
 ```bash
 git clone https://github.com/yourusername/taskorbit.git
 cd taskorbit
